@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor de Videojuegos - Full Stack</title>
+    <!-- Estilos Responsivos -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+        <!-- ENCABEZADO -->
+        <header>
+            <h1>🎮 Gestor de Videojuegos</h1>
+            <p>Proyecto educativo Full Stack para principiantes (Node.js + Express + SQLite)</p>
+            <nav>
+                <a href="index.html" class="active">📋 Lista de Juegos</a>
+                <a href="charts.html">📊 Gráficos Estadísticos</a>
+            </nav>
+        </header>
+
+        <!-- SECCIÓN 1: FORMULARIO PARA AGREGAR VIDEOJUEGO -->
+        <section class="card">
+            <h2>➕ Agregar Nuevo Videojuego</h2>
+            
+            <form id="game-form">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="titulo">Título del Videojuego:</label>
+                        <input type="text" id="titulo" placeholder="Ej: Super Mario Bros" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="genero">Género:</label>
+                        <select id="genero" required>
+                            <option value="">-- Selecciona un género --</option>
+                            <option value="Acción">Acción</option>
+                            <option value="Aventura">Aventura</option>
+                            <option value="RPG">RPG</option>
+                            <option value="Plataformas">Plataformas</option>
+                            <option value="Carreras">Carreras</option>
+                            <option value="Puzzle">Puzzle</option>
+                            <option value="Sandbox">Sandbox</option>
+                            <option value="Simulación">Simulación</option>
+                            <option value="Estrategia">Estrategia</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="plataforma">Plataforma:</label>
+                        <select id="plataforma" required>
+                            <option value="">-- Selecciona una plataforma --</option>
+                            <option value="PC">PC</option>
+                            <option value="PlayStation 5">PlayStation 5</option>
+                            <option value="Xbox Series X">Xbox Series X</option>
+                            <option value="Nintendo Switch">Nintendo Switch</option>
+                            <option value="Mobile">Mobile</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="puntuacion">Puntuación (1 al 10):</label>
+                        <input type="number" id="puntuacion" min="1" max="10" step="0.1" placeholder="Ej: 9.5" required>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <button type="submit" class="btn-primary">💾 Guardar Videojuego</button>
+                    </div>
+                </div>
+            </form>
+
+            <div id="alert-message" class="alert"></div>
+        </section>
+
+        <!-- SECCIÓN 2: TABLA DE VIDEOJUEGOS REGISTRADOS -->
+        <section class="card">
+            <h2>📜 Lista de Videojuegos</h2>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Título</th>
+                            <th>Género</th>
+                            <th>Plataforma</th>
+                            <th>Puntuación</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="games-table-body">
+                        <!-- Se llena dinámicamente con JavaScript usando fetch() -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <!-- SCRIPT DE INTERACCIÓN CON EL BACKEND -->
+    <script>
+        // URL base de la API REST
+        const API_URL = '/videogames';
+
+        // Elementos del DOM
+        const form = document.getElementById('game-form');
+        const tableBody = document.getElementById('games-table-body');
+        const alertMessage = document.getElementById('alert-message');
+
+        // Cargar los videojuegos al abrir la página
+        document.addEventListener('DOMContentLoaded', fetchGames);
+
+        /**
+         * FUNCIÓN 1: Obtener y mostrar todos los videojuegos (GET /videogames)
+         */
+        async function fetchGames() {
+            try {
+                const response = await fetch(API_URL);
+                const games = await response.json();
+                
+                tableBody.innerHTML = '';
+
+                if (games.length === 0) {
+                    tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center;">No hay videojuegos registrados aún.</td></tr>`;
+                    return;
+                }
+
+                games.forEach(game => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>#${game.id}</td>
+                        <td><strong>${game.titulo}</strong></td>
+                        <td>${game.genero}</td>
+                        <td>${game.plataforma}</td>
+                        <td><span class="badge-score">⭐ ${game.puntuacion}</span></td>
+                        <td>
+                            <button class="btn-danger" onclick="deleteGame(${game.id})">🗑️ Eliminar</button>
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            } catch (error) {
+                console.error('Error al cargar la lista de videojuegos:', error);
+                showAlert('Error al conectar con el servidor', 'error');
+            }
+        }
+
+        /**
+         * FUNCIÓN 2: Guardar un nuevo videojuego (POST /videogames)
+         */
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // Capturar los valores de los inputs
+            const titulo = document.getElementById('titulo').value.trim();
+            const genero = document.getElementById('genero').value;
+            const plataforma = document.getElementById('plataforma').value;
+            const puntuacion = parseFloat(document.getElementById('puntuacion').value);
+
+            // ====================================================================
+            // TODO PARA LOS ALUMNOS:
+            // Validar el formulario antes de enviar los datos
+            // ====================================================================
+            /*
+                DESAFÍO 2:
+                Implementar una validación personalizada del formulario antes de enviar el fetch.
+
+                Ejemplo de lo que los alumnos pueden agregar:
+                1. Verificar que 'titulo' tenga al menos 3 caracteres.
+                2. Verificar que 'puntuacion' esté estrictamente entre 1.0 y 10.0.
+                3. Si la validación falla, mostrar un mensaje con showAlert('Mensaje de error', 'error') y retornar con return;
+            */
+            // TODO: Escribe aquí la validación del formulario
+
+
+            // Crear objeto con los datos a enviar
+            const newGame = { titulo, genero, plataforma, puntuacion };
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(newGame)
+                });
+
+                if (response.ok) {
+                    showAlert('¡Videojuego agregado con éxito! 🎉', 'success');
+                    form.reset();
+                    fetchGames(); // Recargar la tabla
+                } else {
+                    const errorData = await response.json();
+                    showAlert(`Error: ${errorData.error}`, 'error');
+                }
+            } catch (error) {
+                console.error('Error al guardar el videojuego:', error);
+                showAlert('Error de conexión con el servidor', 'error');
+            }
+        });
+
+        /**
+         * FUNCIÓN 3: Eliminar videojuego (Pendiente implementación DELETE en app.js)
+         */
+        async function deleteGame(id) {
+            if (!confirm(`¿Estás seguro de que deseas eliminar el videojuego #${id}?`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/${id}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    showAlert(`Videojuego #${id} eliminado correctamente`, 'success');
+                    fetchGames();
+                } else if (response.status === 404) {
+                    showAlert('⚠️ La ruta DELETE aún no está implementada en el backend (Ver Desafío 1 en app.js)', 'error');
+                } else {
+                    showAlert('Error al intentar eliminar el videojuego', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('⚠️ Debes implementar la ruta DELETE en app.js para habilitar esta opción.', 'error');
+            }
+        }
+
+        /**
+         * Función auxiliar para mostrar alertas en pantalla
+         */
+        function showAlert(message, type) {
+            alertMessage.textContent = message;
+            alertMessage.className = `alert alert-${type}`;
+            alertMessage.style.display = 'block';
+
+            setTimeout(() => {
+                alertMessage.style.display = 'none';
+            }, 4000);
+        }
+    </script>
+</body>
+</html>

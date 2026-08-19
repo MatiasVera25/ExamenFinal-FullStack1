@@ -1,0 +1,26 @@
+{
+  "name": "proyecto-videojuegos-fullstack",
+  "version": "1.0.0",
+  "description": "Proyecto Full Stack para principiantes con Node.js, Express, SQLite, HTML/CSS y Google Charts",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "node --watch app.js"
+  },
+  "keywords": [
+    "nodejs",
+    "express",
+    "sqlite3",
+    "frontend",
+    "backend",
+    "fullstack",
+    "google-charts",
+    "educativo"
+  ],
+  "author": "Antigravity",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2",
+    "sqlite3": "^5.1.7"
+  }
+}

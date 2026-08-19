@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estadísticas y Gráficos - Google Charts</title>
+    <!-- Estilos Responsivos -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Carga de la librería oficial de Google Charts -->
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+</head>
+<body>
+
+    <div class="container">
+        <!-- ENCABEZADO -->
+        <header>
+            <h1>📊 Gráficos Estadísticos</h1>
+            <p>Visualización interactiva de datos usando Google Charts API</p>
+            <nav>
+                <a href="index.html">📋 Lista de Juegos</a>
+                <a href="charts.html" class="active">📊 Gráficos Estadísticos</a>
+            </nav>
+        </header>
+
+        <!-- SECCIÓN 1: GRÁFICO DE BARRAS POR GÉNERO -->
+        <section class="card">
+            <h2>📊 Cantidad de Videojuegos por Género</h2>
+            <div id="genre_chart_div" class="chart-box">Cargando gráfico de barras...</div>
+        </section>
+
+        <!-- SECCIÓN 2: GRÁFICO DE TORTA POR PLATAFORMA -->
+        <section class="card">
+            <h2>🥧 Distribución de Videojuegos por Plataforma</h2>
+            <div id="platform_chart_div" class="chart-box">Cargando gráfico de torta...</div>
+        </section>
+
+        <!-- SECCIÓN 3: DESAFÍO 4 PARA ALUMNOS (GRÁFICO DE ÁREA) -->
+        <section class="card">
+            <h2>📈 Puntuaciones por Videojuego (Desafío Alumnos)</h2>
+            <p style="color: #94a3b8; margin-bottom: 15px;">
+                <em>Desafío TODO: Agrega un gráfico de área (AreaChart) que muestre la puntuación de cada videojuego registrado.</em>
+            </p>
+            <div id="area_chart_div" class="chart-box">
+                <div style="text-align: center; padding-top: 100px; color: #94a3b8;">
+                    ⏳ Gráfico de Área pendiente de implementación (Ver Desafío 4 en el código)
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- SCRIPT DE GOOGLE CHARTS -->
+    <script>
+        // Cargar los paquetes necesarios de Google Charts
+        google.charts.load('current', { 'packages': ['corechart'] });
+        google.charts.setOnLoadCallback(loadChartData);
+
+        /**
+         * Función para consultar la API backend (/videogames) y procesar las estadísticas
+         */
+        async function loadChartData() {
+            try {
+                const response = await fetch('/videogames');
+                const games = await response.json();
+
+                if (!games || games.length === 0) {
+                    document.getElementById('genre_chart_div').innerText = 'No hay datos suficientes para graficar.';
+                    document.getElementById('platform_chart_div').innerText = 'No hay datos suficientes para graficar.';
+                    return;
+                }
+
+                // Dibujar gráficos principales
+                drawGenreChart(games);
+                drawPlatformChart(games);
+
+                // Llamada a la función del desafío para los alumnos
+                drawAreaChart(games);
+
+            } catch (error) {
+                console.error('Error al cargar datos para los gráficos:', error);
+            }
+        }
+
+        /**
+         * 1. GRÁFICO DE BARRAS / COLUMNAS: Cantidad por Género
+         */
+        function drawGenreChart(games) {
+            // Contar cuántos videojuegos hay por cada género
+            const genreCounts = {};
+            games.forEach(game => {
+                genreCounts[game.genero] = (genreCounts[game.genero] || 0) + 1;
+            });
+
+            // Formato de tabla requerido por Google Charts
+            const chartData = [['Género', 'Cantidad']];
+            for (const [genero, cantidad] of Object.entries(genreCounts)) {
+                chartData.push([genero, cantidad]);
+            }
+
+            const data = google.visualization.arrayToDataTable(chartData);
+
+            const options = {
+                title: 'Cantidad de Juegos por Género',
+                backgroundColor: 'transparent',
+                legend: { position: 'none' },
+                colors: ['#38bdf8'],
+                chartArea: { width: '80%', height: '70%' },
+                hAxis: {
+                    title: 'Géneros',
+                    textStyle: { color: '#cbd5e1' },
+                    titleTextStyle: { color: '#38bdf8' }
+                },
+                vAxis: {
+                    title: 'Cantidad',
+                    textStyle: { color: '#cbd5e1' },
+                    titleTextStyle: { color: '#38bdf8' },
+                    minValue: 0,
+                    format: '0'
+                },
+                titleTextStyle: { color: '#38bdf8', fontSize: 16 }
+            };
+
+            const chart = new google.visualization.ColumnChart(document.getElementById('genre_chart_div'));
+            chart.draw(data, options);
+        }
+
+        /**
+         * 2. GRÁFICO DE TORTA (PIE CHART): Distribución por Plataforma
+         */
+        function drawPlatformChart(games) {
+            // Contar cuántos videojuegos hay por cada plataforma
+            const platformCounts = {};
+            games.forEach(game => {
+                platformCounts[game.plataforma] = (platformCounts[game.plataforma] || 0) + 1;
+            });
+
+            const chartData = [['Plataforma', 'Cantidad']];
+            for (const [plataforma, cantidad] of Object.entries(platformCounts)) {
+                chartData.push([plataforma, cantidad]);
+            }
+
+            const data = google.visualization.arrayToDataTable(chartData);
+
+            const options = {
+                title: 'Porcentaje de Juegos por Plataforma',
+                backgroundColor: 'transparent',
+                is3D: true,
+                chartArea: { width: '90%', height: '80%' },
+                legend: {
+                    textStyle: { color: '#cbd5e1' }
+                },
+                colors: ['#38bdf8', '#818cf8', '#c084fc', '#f472b6', '#34d399'],
+                titleTextStyle: { color: '#38bdf8', fontSize: 16 }
+            };
+
+            const chart = new google.visualization.PieChart(document.getElementById('platform_chart_div'));
+            chart.draw(data, options);
+        }
+
+        // ====================================================================
+        // TODO PARA LOS ALUMNOS:
+        // Implementar un Gráfico de Área (AreaChart)
+        // ====================================================================
+        /**
+         * 3. GRÁFICO DE ÁREA: Muestra la puntuación de cada videojuego
+         */
+        function drawAreaChart(games) {
+            /*
+                DESAFÍO 4:
+                Crear un gráfico de área (google.visualization.AreaChart) que muestre el título del videojuego
+                en el eje X y su puntuación (puntuacion) en el eje Y.
+
+                Pasos sugeridos:
+                1. Preparar un arreglo con los datos: [['Juego', 'Puntuación']]
+                2. Recorrer el arreglo 'games' y agregar `[game.titulo, game.puntuacion]` a los datos.
+                3. Convertir a DataTable usando: const data = google.visualization.arrayToDataTable(chartData);
+                4. Definir las opciones del gráfico (title, colors, hAxis, vAxis, etc.).
+                5. Instanciar el gráfico: const chart = new google.visualization.AreaChart(document.getElementById('area_chart_div'));
+                6. Dibujar el gráfico: chart.draw(data, options);
+            */
+            // TODO: Escribe aquí el código del Gráfico de Área
+        }
+
+        // Redibujar gráficos si se cambia el tamaño de la ventana
+        window.addEventListener('resize', loadChartData);
+    </script>
+</body>
+</html>
