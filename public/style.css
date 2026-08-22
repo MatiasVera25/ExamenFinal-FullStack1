@@ -326,7 +326,13 @@ tr:hover {
 /*
     DESAFÍO 3:
     1. Cambia los colores de fondo en desktop (body) a tus colores favoritos (ej: violeta, naranja, tema oscuro pastel).
+        Ejemplo con tonos elegantes de violeta:
+        background: linear-gradient(135deg, #4c1d95 0%, #7c3aed 50%, #4c1d95 100%);
     2. Cambia los colores de fondo en móvil (@media (max-width: 768px)) a otro tono de tu elección.
-    3. Agrega efectos hover adicionales en los botones o en las filas de la tabla.
-    4. Cambia el redondeado de los bordes (border-radius) para que los elementos se vean más redondos o más rectos.
+        Ejemplo con tonos naranja / coral:
+        background: linear-gradient(135deg, #ff7f50 0%, #ff634 50%, #ff7f50 100%);
+    3. Cambia el redondeado de los bordes (border-radius) para que los elementos se vean más redondos o más rectos.
+        Ejemplo: card {
+            border-radius: 20px; 
+        }        
 */
