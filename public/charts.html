@@ -30,22 +30,13 @@
 
         <!-- SECCIÓN 2: GRÁFICO DE TORTA POR PLATAFORMA -->
         <section class="card">
-            <h2>🥧 Distribución de Videojuegos por Plataforma</h2>
+            <h2>🥧 Distribución de Videojuegos por Plataforma (Desafío 4)</h2>
+            <p style="color: #94a3b8; margin-bottom: 15px;">
+                <em>Completa las opciones indicadas en el código para personalizar el gráfico de torta. Usa las pistas y prueba los cambios.</em>
+            </p>
             <div id="platform_chart_div" class="chart-box">Cargando gráfico de torta...</div>
         </section>
 
-        <!-- SECCIÓN 3: DESAFÍO 4 PARA ALUMNOS (GRÁFICO DE ÁREA) -->
-        <section class="card">
-            <h2>📈 Puntuaciones por Videojuego (Desafío Alumnos)</h2>
-            <p style="color: #94a3b8; margin-bottom: 15px;">
-                <em>Desafío TODO: Agrega un gráfico de área (AreaChart) que muestre la puntuación de cada videojuego registrado.</em>
-            </p>
-            <div id="area_chart_div" class="chart-box">
-                <div style="text-align: center; padding-top: 100px; color: #94a3b8;">
-                    ⏳ Gráfico de Área pendiente de implementación (Ver Desafío 4 en el código)
-                </div>
-            </div>
-        </section>
     </div>
 
     <!-- SCRIPT DE GOOGLE CHARTS -->
@@ -71,9 +62,6 @@
                 // Dibujar gráficos principales
                 drawGenreChart(games);
                 drawPlatformChart(games);
-
-                // Llamada a la función del desafío para los alumnos
-                drawAreaChart(games);
 
             } catch (error) {
                 console.error('Error al cargar datos para los gráficos:', error);
@@ -140,44 +128,31 @@
 
             const data = google.visualization.arrayToDataTable(chartData);
 
+            // ====================================================================
+            // DESAFÍO 4: Completar el gráfico de torta
+            // ====================================================================
+            // Pista: prueba cambiar los valores indicados usando las opciones
+            // sugeridas. No es necesario modificar el resto de la función.
             const options = {
-                title: 'Porcentaje de Juegos por Plataforma',
+                // Pista 1: cambia el texto que aparece arriba del gráfico: Porcentaje de Juegos por Plataforma
+                title: 'Sin título aún',
                 backgroundColor: 'transparent',
-                is3D: true,
+                // Pista 2: usa true para mostrar la torta con efecto 3D.
+                is3D: false,
                 chartArea: { width: '90%', height: '80%' },
                 legend: {
+                    // Pista 3: prueba las posiciones 'right', 'bottom' o 'none'.
+                    position: 'right',
                     textStyle: { color: '#cbd5e1' }
                 },
+                // Pista 4: opcional cambia estos colores por otros colores CSS.
                 colors: ['#38bdf8', '#818cf8', '#c084fc', '#f472b6', '#34d399'],
                 titleTextStyle: { color: '#38bdf8', fontSize: 16 }
             };
 
-            const chart = new google.visualization.PieChart(document.getElementById('platform_chart_div'));
+            // Pista 5: Cambiar el tipo de gráfico a PieChart.
+            const chart = new google.visualization.ColumnChart(document.getElementById('platform_chart_div'));
             chart.draw(data, options);
-        }
-
-        // ====================================================================
-        // TODO PARA LOS ALUMNOS:
-        // Implementar un Gráfico de Área (AreaChart)
-        // ====================================================================
-        /**
-         * 3. GRÁFICO DE ÁREA: Muestra la puntuación de cada videojuego
-         */
-        function drawAreaChart(games) {
-            /*
-                DESAFÍO 4:
-                Crear un gráfico de área (google.visualization.AreaChart) que muestre el título del videojuego
-                en el eje X y su puntuación (puntuacion) en el eje Y.
-
-                Pasos sugeridos:
-                1. Preparar un arreglo con los datos: [['Juego', 'Puntuación']]
-                2. Recorrer el arreglo 'games' y agregar `[game.titulo, game.puntuacion]` a los datos.
-                3. Convertir a DataTable usando: const data = google.visualization.arrayToDataTable(chartData);
-                4. Definir las opciones del gráfico (title, colors, hAxis, vAxis, etc.).
-                5. Instanciar el gráfico: const chart = new google.visualization.AreaChart(document.getElementById('area_chart_div'));
-                6. Dibujar el gráfico: chart.draw(data, options);
-            */
-            // TODO: Escribe aquí el código del Gráfico de Área
         }
 
         // Redibujar gráficos si se cambia el tamaño de la ventana
