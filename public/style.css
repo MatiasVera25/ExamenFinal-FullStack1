@@ -26,7 +26,7 @@
 
 body {
     /* Fondo Azul para versión Desktop */
-    background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+    background: linear-gradient(135deg, #0e0f13 0%, #5f6a7d 50%, #111214 100%);
     color: #f8fafc;
     min-height: 100vh;
     padding: 30px 20px;
